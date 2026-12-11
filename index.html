@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e9f4f2">
+  <title>糖尿病衛教問答小幫手</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif;
+      color: #203b3d;
+      background: #f5f9f8;
+      font-size: 18px;
+      line-height: 1.7;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 32px 20px;
+    }
+
+    main {
+      width: min(100%, 900px);
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 28px;
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0;
+      color: #205b5a;
+      font-size: clamp(1.7rem, 5vw, 2.45rem);
+      line-height: 1.3;
+    }
+
+    .subtitle {
+      margin: 10px 0 0;
+      color: #526d6d;
+      font-size: 1rem;
+    }
+
+    .search-label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .search-input {
+      width: 100%;
+      min-height: 58px;
+      padding: 12px 16px;
+      border: 2px solid #a9c9c5;
+      border-radius: 12px;
+      background: #fff;
+      color: inherit;
+      font: inherit;
+    }
+
+    .search-input:focus-visible,
+    .category-button:focus-visible,
+    a:focus-visible {
+      outline: 3px solid #217c78;
+      outline-offset: 3px;
+    }
+
+    .categories {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 20px 0 24px;
+    }
+
+    .category-button {
+      min-height: 48px;
+      padding: 8px 18px;
+      border: 2px solid #94bdb8;
+      border-radius: 999px;
+      background: #fff;
+      color: #205b5a;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .category-button[aria-pressed="true"] {
+      border-color: #287c77;
+      background: #287c77;
+      color: #fff;
+    }
+
+    .results-heading {
+      margin: 0 0 14px;
+      font-size: 1.2rem;
+    }
+
+    .card-list {
+      display: grid;
+      gap: 16px;
+    }
+
+    .card {
+      padding: 20px 22px;
+      border: 1px solid #d5e5e2;
+      border-left: 6px solid #75aaa4;
+      border-radius: 12px;
+      background: #fff;
+      box-shadow: 0 3px 12px rgb(32 91 90 / 6%);
+    }
+
+    .card h3 {
+      margin: 0 0 8px;
+      color: #205b5a;
+      font-size: 1.15rem;
+      line-height: 1.5;
+    }
+
+    .card p { margin: 0 0 12px; }
+
+    .matched-keywords {
+      display: block;
+      margin-bottom: 6px;
+      color: #607978;
+      font-size: 0.82rem;
+      line-height: 1.4;
+    }
+
+    .source-link {
+      color: #176a67;
+      font-weight: 700;
+      text-underline-offset: 3px;
+    }
+
+    .source-link + .source-link { margin-left: 12px; }
+
+    .empty-state {
+      padding: 20px;
+      border-radius: 12px;
+      background: #fff;
+      color: #435b5b;
+    }
+
+    .disclaimer {
+      margin-top: 40px;
+      padding: 14px max(20px, calc((100% - 900px) / 2));
+      border-top: 1px solid #b9d5d1;
+      background: #e7f2f0;
+      color: #294949;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    @media (max-width: 600px) {
+      :root { font-size: 17px; }
+      body { padding: 24px 16px; }
+      header { margin-bottom: 22px; }
+      .categories { gap: 8px; }
+      .category-button { padding: 7px 14px; }
+      .card { padding: 17px; }
+      .disclaimer { margin-top: 32px; padding: 12px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>糖尿病衛教問答小幫手</h1>
+      <p class="subtitle">資料來源：衛生福利部國民健康署、衛生福利部</p>
+    </header>
+
+    <section aria-label="搜尋衛教問答">
+      <label class="search-label" for="question-search">輸入您想詢問的問題</label>
+      <input class="search-input" id="question-search" type="search" placeholder="例如：水果、低血糖、運動" autocomplete="off">
+    </section>
+
+    <nav class="categories" aria-label="問答分類">
+      <button class="category-button" type="button" data-category="全部" aria-pressed="true">全部</button>
+      <button class="category-button" type="button" data-category="飲食" aria-pressed="false">飲食</button>
+      <button class="category-button" type="button" data-category="低血糖" aria-pressed="false">低血糖</button>
+      <button class="category-button" type="button" data-category="運動" aria-pressed="false">運動</button>
+      <button class="category-button" type="button" data-category="生活" aria-pressed="false">生活</button>
+    </nav>
+
+    <section aria-live="polite" aria-atomic="false">
+      <h2 class="results-heading" id="results-heading">衛教問答</h2>
+      <div class="card-list" id="results"></div>
+    </section>
+  </main>
+
+  <aside class="disclaimer">
+    本網頁為作品示範，僅供衛教參考，不能取代醫師、營養師的專業建議。如有緊急狀況請立即就醫。
+  </aside>
+
+  <script>
+    const knowledgeBase = [
+      {
+        category: "飲食",
+        question: "糖尿病可以吃水果嗎？",
+        answer: "可以，但要適量，不要用水果取代正餐。醣類總量是影響血糖的主要因素，定時定量攝取醣類有助於血糖穩定。每天適合吃多少水果，可依個人性別、年齡、身高、體重、活動量不同，由營養師評估。",
+        keywords: "水果,吃水果,香蕉,釋迦,甜,蘋果,芭樂,葡萄,西瓜,芒果,橘子,柳丁,水梨,奇異果,草莓,鳳梨,木瓜,荔枝,龍眼",
+        source: "https://www.hpa.gov.tw/Pages/Detail.aspx?nodeid=127&pid=8759"
+      },
+      {
+        category: "飲食",
+        question: "不吃飯可以降血糖嗎？",
+        answer: "不行。不正常吃飯反而無法控制血糖，甚至增加健康危害風險。糖尿病患者需要定時定量攝取含醣食物。",
+        keywords: "不吃飯,米飯,澱粉,節食,少吃",
+        source: "https://www.hpa.gov.tw/Pages/Detail.aspx?nodeid=127&pid=11743"
+      },
+      {
+        category: "飲食",
+        question: "生酮、低醣飲食能治療糖尿病嗎？",
+        answer: "自行改變飲食方式或斷食，可能造成低血糖或酮酸中毒的風險。請依病情與醫師、營養師配合，選擇適當的健康飲食。",
+        keywords: "生酮,低醣,斷食,減肥,飲食法",
+        source: "https://www.hpa.gov.tw/Pages/Detail.aspx?nodeid=127&pid=7566"
+      },
+      {
+        category: "低血糖",
+        question: "什麼是低血糖？有什麼症狀？",
+        answer: "低血糖是指血糖濃度低於 70 mg/dL。常見症狀包括：飢餓、發抖、冒冷汗、心跳加快或心悸、無力、頭暈、嘴唇麻，也可能出現虛弱、嗜睡、抽筋。若不立刻補充含糖食物，嚴重時可能導致意識不清、昏迷。",
+        keywords: "低血糖,症狀,飢餓,發抖,手抖,冒冷汗,心跳快,心悸,無力,頭暈,嘴唇麻,虛弱,嗜睡",
+        sources: [
+          { label: "國民健康署", url: "https://www.hpa.gov.tw/Pages/Detail.aspx?nodeid=127&pid=14279" },
+          { label: "國民健康署校園慢性病防治手冊", url: "https://health99.hpa.gov.tw/storage/pdf/materials/22277.pdf" }
+        ]
+      },
+      {
+        category: "低血糖",
+        question: "為什麼會發生低血糖？",
+        answer: "可能原因包括：使用過量的糖尿病藥物、服藥後未進食、吃太少或延後用餐時間、運動過度但沒有適當補充醣類食物等。",
+        keywords: "原因,為什麼,藥物,沒吃飯",
+        source: "https://www.hpa.gov.tw/Pages/Detail.aspx?nodeid=127&pid=14279"
+      },
+      {
+        category: "低血糖",
+        question: "發生低血糖怎麼辦？",
+        answer: "可食用 15 公克含醣食物（例如 120cc 含糖飲料或果汁）緩解症狀，若 15 分鐘後症狀仍未改善，應立即送醫。注意：若您服用 acarbose（克血糖錠），需改用口服葡萄糖漿或糖片。",
+        keywords: "怎麼辦,處理,果汁,方糖,急救,血糖太低,血糖過低,補充",
+        source: "https://www.hpa.gov.tw/Pages/Detail.aspx?nodeid=127&pid=14279"
+      },
+      {
+        category: "運動",
+        question: "曾經低血糖，還可以運動嗎？",
+        answer: "可以。建議在餐後 1–2 小時運動，運動時隨身攜帶葡萄糖粉（漿）、含糖果汁、餅乾等。若血糖控制不良（例如第 2 型糖尿病血糖超過 300 mg/dL）、常發生低血糖或生病時，請先和醫療人員討論適合的運動方式。",
+        keywords: "運動,走路,健身,散步",
+        source: "https://health99.hpa.gov.tw/rumor/3019"
+      },
+      {
+        category: "飲食",
+        question: "一餐要怎麼吃比較好？",
+        answer: "國民健康署的均衡飲食口訣：「每天早晚一杯奶、每餐水果拳頭大、菜比水果多一點、飯跟蔬菜一樣多、豆魚蛋肉一掌心、堅果種子一茶匙」，並避免蛋糕、冰淇淋等精製糖類，多選擇高纖食物。（此為一般民眾均衡飲食原則，個人份量請諮詢營養師）",
+        keywords: "怎麼吃,一餐,份量,菜單,口訣",
+        source: "https://www.hpa.gov.tw/Pages/Detail.aspx?nodeid=4878&pid=19042"
+      },
+      {
+        category: "生活",
+        question: "出門要準備什麼？",
+        answer: "隨身攜帶方糖、含糖果汁、餅乾，萬一發生低血糖時可以緊急食用；並隨身攜帶「糖尿病護照（或糖尿病識別證件）」。",
+        keywords: "出門,外出,旅遊,帶什麼,出國,旅行,外食",
+        source: "https://www.mohw.gov.tw/cp-2704-28737-1.html"
+      },
+      {
+        category: "生活",
+        question: "過年可以吃年糕、湯圓嗎？",
+        answer: "可以，但要適量。年糕、粿類、湯圓及其他米製甜點都屬於主食類（醣類），和水果一樣會讓血糖升高。",
+        keywords: "過年,年糕,湯圓,年菜,節日",
+        source: "https://www.mohw.gov.tw/cp-2704-28737-1.html"
+      }
+    ];
+
+    const noResultsMessage = "目前資料中沒有這個問題的答案，請洽詢您的醫師、護理師或營養師。";
+    const searchInput = document.querySelector("#question-search");
+    const resultsContainer = document.querySelector("#results");
+    const heading = document.querySelector("#results-heading");
+    const categoryButtons = document.querySelectorAll(".category-button");
+    const searchSegmenter = typeof Intl.Segmenter === "function"
+      ? new Intl.Segmenter("zh-TW", { granularity: "word" })
+      : null;
+    const stopWords = new Set(["可以", "吃", "嗎", "怎麼", "什麼", "要", "我", "會", "有", "的"]);
+    let activeCategory = "全部";
+
+    function normalizeSearchText(text) {
+      return text.toLocaleLowerCase().replace(/[\s，。！？、,.!?；;：:"'「」『』（）()]/g, "");
+    }
+
+    function getSearchTerms(text) {
+      if (!searchSegmenter) return [];
+      return [...searchSegmenter.segment(text)]
+        .filter(segment => segment.isWordLike)
+        .map(segment => normalizeSearchText(segment.segment))
+        .filter(term => term && !stopWords.has(term));
+    }
+
+    function render() {
+      const rawQuery = searchInput.value.trim();
+      const query = normalizeSearchText(rawQuery);
+      const searchTerms = getSearchTerms(rawQuery);
+      const candidates = knowledgeBase
+        .map((item, index) => {
+          const matchingKeywords = item.keywords
+            .split(",")
+            .map(keyword => normalizeSearchText(keyword))
+            .filter(keyword => query.includes(keyword) || searchTerms.includes(keyword));
+          return {
+            item,
+            index,
+            keywordCount: matchingKeywords.length,
+            matches: matchingKeywords.length > 0
+          };
+        })
+        .filter(({ item, matches }) => (activeCategory === "全部" || item.category === activeCategory) && (!query || matches))
+        .sort((a, b) => b.keywordCount - a.keywordCount || a.index - b.index)
+        .slice(0, query ? 3 : undefined);
+
+      heading.textContent = query ? "搜尋結果" : activeCategory === "全部" ? "衛教問答" : `${activeCategory}問答`;
+      resultsContainer.replaceChildren();
+
+      if (candidates.length === 0) {
+        const message = document.createElement("p");
+        message.className = "empty-state";
+        message.textContent = noResultsMessage;
+        resultsContainer.append(message);
+        return;
+      }
+
+      for (const { item } of candidates) {
+        const card = document.createElement("article");
+        card.className = "card";
+
+        const matchedKeywords = item.keywords
+          .split(",")
+          .filter(keyword => {
+            const normalizedKeyword = normalizeSearchText(keyword);
+            return query.includes(normalizedKeyword) || searchTerms.includes(normalizedKeyword);
+          });
+        const matchLabel = document.createElement("small");
+        matchLabel.className = "matched-keywords";
+        matchLabel.textContent = `符合：${matchedKeywords.length ? matchedKeywords.join("、") : "—"}`;
+
+        const question = document.createElement("h3");
+        question.textContent = item.question;
+
+        const answer = document.createElement("p");
+        answer.textContent = item.answer;
+
+        const sources = item.sources ?? [{ label: "資料來源", url: item.source }];
+        const sourceLinks = sources.map(({ label, url }) => {
+          const source = document.createElement("a");
+          source.className = "source-link";
+          source.href = url;
+          source.target = "_blank";
+          source.rel = "noopener noreferrer";
+          source.textContent = label;
+          return source;
+        });
+
+        card.append(matchLabel, question, answer, ...sourceLinks);
+        resultsContainer.append(card);
+      }
+    }
+
+    searchInput.addEventListener("input", render);
+    categoryButtons.forEach(button => {
+      button.addEventListener("click", () => {
+        activeCategory = button.dataset.category;
+        categoryButtons.forEach(categoryButton => {
+          categoryButton.setAttribute("aria-pressed", String(categoryButton === button));
+        });
+        render();
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>
