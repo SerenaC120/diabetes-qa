@@ -424,10 +424,6 @@
             const normalizedKeyword = normalizeSearchText(keyword);
             return query.includes(normalizedKeyword) || searchTerms.includes(normalizedKeyword);
           });
-        const matchLabel = document.createElement("small");
-        matchLabel.className = "matched-keywords";
-        matchLabel.textContent = `符合：${matchedKeywords.length ? matchedKeywords.join("、") : "—"}`;
-
         const question = document.createElement("h3");
         question.textContent = item.question;
 
@@ -445,7 +441,14 @@
           return source;
         });
 
-        card.append(matchLabel, question, answer, ...sourceLinks);
+        if (query && matchedKeywords.length > 0) {
+          const matchLabel = document.createElement("small");
+          matchLabel.className = "matched-keywords";
+          matchLabel.textContent = `符合：${matchedKeywords.join("、")}`;
+          card.append(matchLabel);
+        }
+
+        card.append(question, answer, ...sourceLinks);
         resultsContainer.append(card);
       }
     }
