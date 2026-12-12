@@ -145,6 +145,49 @@
       color: #435b5b;
     }
 
+    .scheme-details {
+      width: min(100%, 900px);
+      margin: 40px auto 0;
+      overflow: hidden;
+      border: 1px solid #b9d5d1;
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    .scheme-details summary {
+      padding: 14px 18px;
+      background: #e7f2f0;
+      color: #205b5a;
+      font-weight: 700;
+      cursor: pointer;
+      list-style: none;
+    }
+
+    .scheme-details summary::-webkit-details-marker { display: none; }
+    .scheme-details summary::after {
+      content: "";
+      float: right;
+      width: 9px;
+      height: 9px;
+      margin-top: 5px;
+      border-right: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      transform: rotate(45deg);
+    }
+    .scheme-details[open] summary::after {
+      margin-top: 9px;
+      transform: rotate(225deg);
+    }
+    .scheme-details summary:focus-visible { outline: 3px solid #217c78; outline-offset: -3px; }
+
+    .scheme-content {
+      padding: 18px 20px;
+      color: #294949;
+    }
+
+    .scheme-content p { margin: 0 0 16px; }
+    .scheme-content p:last-child { margin-bottom: 0; }
+
     .disclaimer {
       margin-top: 40px;
       padding: 14px max(20px, calc((100% - 900px) / 2));
@@ -163,6 +206,8 @@
       .categories { gap: 8px; }
       .category-button { padding: 7px 14px; }
       .card { padding: 17px; }
+      .scheme-details { margin-top: 32px; }
+      .scheme-content { padding: 16px; }
       .disclaimer { margin-top: 32px; padding: 12px 16px; }
     }
   </style>
@@ -192,6 +237,46 @@
       <div class="card-list" id="results"></div>
     </section>
   </main>
+
+  <details class="scheme-details">
+    <summary>給醫療機構：關於這個方案</summary>
+    <div class="scheme-content">
+      <p>【要解決的問題（本 POC 的假設）】<br>
+      - 糖尿病衛教問題高度重複，護理師需要反覆回答相同問題<br>
+      - 病人回家後自行查資料，網路資訊來源不一，可能看到錯誤內容<br>
+      （真實導入前，會先透過需求訪談驗證這些假設）</p>
+
+      <p>【方案設計】<br>
+      - 知識來源：只使用國民健康署、衛生福利部官方資料，每題附來源，確保內容可追溯<br>
+      - 回答方式：關鍵字比對，答案一律來自知識庫，第一階段先確保不產生錯誤答案<br>
+      - 找不到時：明確請病人洽詢醫師、護理師或營養師，寧可找不到，也不要給錯答案<br>
+      - 使用者理解：結果顯示「符合：○○」，讓病人知道為什麼出現這個答案<br>
+      - 介面：大字體、手機友善，適合長者使用</p>
+
+      <p>【治理與風險控管】<br>
+      - AI 只用來協助開發網頁，不用來生成醫療內容<br>
+      - 知識庫文字照抄官方資料，修改需重新核對來源<br>
+      - 不收集任何個人或病歷資料</p>
+
+      <p>【測試與修正】<br>
+      - 完整句子找不到答案 → 修正比對方式<br>
+      - 出現不相關答案 → 排除常見詞，只比對關鍵字<br>
+      - 病人輸入的症狀和答案用詞不一致 → 依官方資料補齊症狀，讓關鍵字與答案一致</p>
+
+      <p>【試用時要追蹤的指標（規劃中）】<br>
+      - 找不到率：越低代表知識庫越完整<br>
+      - 常見未回答問題：記錄下來，由護理師定期檢視並補充知識庫<br>
+      - 護理師重複回答的次數：試用前後比較<br>
+      - 使用者回饋：答案是否清楚、有幫助</p>
+
+      <p>【導入路線圖】<br>
+      - 第一階段 POC（目前）：規則式問答，驗證需求與知識庫品質｜GitHub Copilot<br>
+      - 第二階段 AI 問答：理解不同問法，知識庫由衛教團隊在 SharePoint 維護｜Copilot Studio、SharePoint<br>
+      - 第三階段擴大導入：放進院內 Teams、加上身分驗證與資料權限控管、未回答問題自動通知負責人｜Teams、Microsoft Entra ID、Purview、Power Automate</p>
+
+      <p>【製作】簡孜芸 Serena Chien｜2026 年 12 月｜以 GitHub Copilot（Agent 模式）協助開發</p>
+    </div>
+  </details>
 
   <aside class="disclaimer">
     本網頁為作品示範，僅供衛教參考，不能取代醫師、營養師的專業建議。如有緊急狀況請立即就醫。
